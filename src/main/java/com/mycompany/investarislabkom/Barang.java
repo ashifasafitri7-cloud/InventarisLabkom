@@ -25,20 +25,31 @@ public abstract class Barang implements Serializable{
         this.tahunPembelian = tahunPembelian;
         totalBarangBerhasilDibuat++;
     }
+
     public String getNama() {
         return nama;
     }
+
+    public String getMerek() {
+        return merek;
+    }
+
     public int getTahunPembelian() {
         return tahunPembelian;
     }
+
     public abstract void cekKondisi();
 
     public void tampilkanInfo() {
-        System.out.printf( "Nama: %-20s | Merek: %-15s | Tahun: %d%n", nama, merek, tahunPembelian
+        System.out.printf(
+            "Nama: %-20s | Merek: %-15s | Tahun: %d%n",
+            nama, merek, tahunPembelian
         );
     }
+
     public void caraPenggunaan() {
-        System.out.println( "Barang digunakan untuk kebutuhan operasional laboratorium."
+        System.out.println(
+            "Barang digunakan untuk kebutuhan operasional laboratorium."
         );
     }
 }
