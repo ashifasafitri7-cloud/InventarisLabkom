@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/27"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.investarislabkom.FormBarangController"
+            prefWidth="650.0"
+            prefHeight="650.0"
+            style="-fx-background-color: #f1f5f9;">
+
+    <children>
+        <VBox spacing="15.0"
+              AnchorPane.topAnchor="25.0"
+              AnchorPane.leftAnchor="30.0"
+              AnchorPane.rightAnchor="30.0"
+              AnchorPane.bottomAnchor="25.0"
+              onMouseClicked="#klikForm">
+
+            <padding>
+                <Insets top="20" right="25" bottom="20" left="25"/>
+            </padding>
+
+            <Label text="FORM TAMBAH BARANG"
+                   onMouseClicked="#klikForm"
+                   style="-fx-font-size: 23px;
+                          -fx-font-weight: bold;
+                          -fx-text-fill: #172554;"/>
+
+            <Label text="Masukkan informasi barang inventaris laboratorium."
+                   style="-fx-text-fill: #64748b;"/>
+
+            <Separator/>
+
+            <Label text="Nama Barang"/>
+
+            <TextField fx:id="txtNama"
+                       promptText="Contoh: Komputer Lab 3"/>
+
+            <Label text="Merek Barang"/>
+
+            <TextField fx:id="txtMerek"
+                       promptText="Contoh: Lenovo"/>
+
+            <Label text="Tahun Pembelian"/>
+
+            <TextField fx:id="txtTahun"
+                       promptText="Contoh: 2025"
+                       onKeyReleased="#validasiInput"/>
+
+            <Label text="Jenis Barang"/>
+
+            <ComboBox fx:id="cmbJenis"
+                      promptText="Pilih jenis barang"
+                      maxWidth="Infinity"/>
+
+            <Label text="Detail Barang"/>
+
+            <TextArea fx:id="txtDetail"
+                      promptText="Masukkan spesifikasi barang. Contoh: Intel i5, 24, Inkjet, Mechanical"
+                      prefRowCount="3"
+                      wrapText="true"/>
+
+            <CheckBox fx:id="chkKonfirmasi"
+                      text="Saya sudah memeriksa data barang."/>
+
+            <Label fx:id="lblPesan"
+                   wrapText="true"
+                   style="-fx-text-fill: #dc2626;"/>
+
+            <HBox spacing="12.0">
+                <Button text="Simpan Barang"
+                        fx:id="btnSimpan"
+                        onAction="#simpanBarang"
+                        style="-fx-background-color: #2563eb;
+                               -fx-text-fill: white;
+                               -fx-font-weight: bold;"/>
+
+                <Button text="Bersihkan"
+                        fx:id="btnBersihkan"
+                        onAction="#bersihkanForm"
+                        style="-fx-background-color: #64748b;
+                               -fx-text-fill: white;"/>
+            </HBox>
+
+        </VBox>
+    </children>
+</AnchorPane>

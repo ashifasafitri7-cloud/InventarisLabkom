@@ -6,7 +6,9 @@ package com.mycompany.investarislabkom;
 
 import javafx.application.Application;
 import javafx.stage.Stage;
+import javafx.stage.Modality;
 import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.geometry.Insets;
@@ -14,7 +16,7 @@ import javafx.geometry.Pos;
 import javafx.collections.FXCollections;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.util.StringConverter;
-import javafx.scene.paint.Color;
+import javafx.fxml.FXMLLoader;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -26,7 +28,7 @@ import java.util.ArrayList;
  * @author Ashifa Safitri
  */
 public class Launcher extends Application {
-  
+
     private InvestarisLabKom sistem;
     private Stage stage;
 
@@ -63,8 +65,6 @@ public class Launcher extends Application {
         stage.setMinHeight(600);
         stage.show();
     }
-
-    // ================= STYLE =================
 
     private String tombolStyle(String warna) {
         return "-fx-background-color: " + warna + ";"
@@ -260,8 +260,6 @@ public class Launcher extends Application {
 
         BorderPane utama = new BorderPane();
 
-        // SIDEBAR
-
         Label logo = new Label("LABKOM");
         logo.setStyle(
                 "-fx-font-size: 25px;"
@@ -321,14 +319,15 @@ public class Launcher extends Application {
 
         sidebar.setPadding(new Insets(25, 18, 25, 18));
         sidebar.setPrefWidth(230);
-        VBox.setVgrow(sidebar.getChildren().get(8),
-                Priority.ALWAYS);
+
+        VBox.setVgrow(
+                sidebar.getChildren().get(8),
+                Priority.ALWAYS
+        );
 
         sidebar.setStyle(
                 "-fx-background-color: " + NAVY + ";"
         );
-
-        // KONTEN DASHBOARD
 
         Label judul = buatJudul("Dashboard");
 
@@ -352,6 +351,7 @@ public class Launcher extends Application {
         );
 
         Label bagianMenu = new Label("Menu Utama");
+
         bagianMenu.setStyle(
                 "-fx-font-size: 18px;"
                 + "-fx-font-weight: bold;"
@@ -422,8 +422,6 @@ public class Launcher extends Application {
             );
         }
     }
-
-    // ================= HEADER HALAMAN =================
 
     private VBox buatHeader(String judul, String deskripsi) {
 
@@ -513,155 +511,48 @@ public class Launcher extends Application {
         }
     }
 
-    // ================= TAMBAH BARANG =================
+    // ================= FORM BARANG FXML =================
 
     private void tambahBarang() {
 
-        Dialog<ButtonType> dialog = new Dialog<>();
+        try {
 
-        dialog.setTitle("Tambah Barang");
-        dialog.setHeaderText("Form Data Barang");
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/fxml/form-barang.fxml"
+                    )
+            );
 
-        ButtonType simpan = new ButtonType(
-                "Simpan",
-                ButtonBar.ButtonData.OK_DONE
-        );
+            Parent root = loader.load();
 
-        dialog.getDialogPane().getButtonTypes().addAll(
-                simpan,
-                ButtonType.CANCEL
-        );
+            FormBarangController controller =
+                    loader.getController();
 
-        TextField nama = new TextField();
-        TextField merek = new TextField();
-        TextField tahun = new TextField();
-        TextField detail = new TextField();
+            controller.setSistem(sistem);
 
-        ComboBox<String> jenis = new ComboBox<>();
+            Stage formStage = new Stage();
 
-        jenis.getItems().addAll(
-                "Komputer",
-                "Monitor",
-                "Printer",
-                "Keyboard"
-        );
+            formStage.setTitle("Form Tambah Barang");
+            formStage.initOwner(stage);
+            formStage.initModality(Modality.APPLICATION_MODAL);
 
-        jenis.setValue("Komputer");
+            formStage.setScene(new Scene(root));
+            formStage.setResizable(false);
 
-        for (TextField field : new TextField[]{
-            nama, merek, tahun, detail
-        }) {
-            field.setStyle(inputStyle());
-            field.setPrefWidth(230);
+            formStage.setOnHidden(e -> {
+                perbaruiTabelBarang();
+                perbaruiJumlah();
+            });
+
+            formStage.showAndWait();
+
+        } catch (Exception e) {
+
+            tampilkanError(
+                    "Form barang gagal dibuka",
+                    e
+            );
         }
-
-        GridPane grid = new GridPane();
-
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20));
-
-        grid.add(new Label("Jenis Barang"), 0, 0);
-        grid.add(jenis, 1, 0);
-
-        grid.add(new Label("Nama Barang"), 0, 1);
-        grid.add(nama, 1, 1);
-
-        grid.add(new Label("Merek"), 0, 2);
-        grid.add(merek, 1, 2);
-
-        grid.add(new Label("Tahun Pembelian"), 0, 3);
-        grid.add(tahun, 1, 3);
-
-        grid.add(new Label("Detail"), 0, 4);
-        grid.add(detail, 1, 4);
-
-        dialog.getDialogPane().setContent(grid);
-
-        dialog.showAndWait().ifPresent(hasil -> {
-
-            if (hasil == simpan) {
-
-                try {
-
-                    if (nama.getText().isBlank()
-                            || merek.getText().isBlank()
-                            || tahun.getText().isBlank()
-                            || detail.getText().isBlank()) {
-
-                        tampilkanPesan(
-                                "Semua data harus diisi!"
-                        );
-                        return;
-                    }
-
-                    int tahunBeli = Integer.parseInt(
-                            tahun.getText()
-                    );
-
-                    Barang barang;
-
-                    switch (jenis.getValue()) {
-
-                        case "Komputer":
-                            barang = new Komputer(
-                                    nama.getText(),
-                                    merek.getText(),
-                                    tahunBeli,
-                                    detail.getText()
-                            );
-                            break;
-
-                        case "Monitor":
-                            barang = new Monitor(
-                                    nama.getText(),
-                                    merek.getText(),
-                                    tahunBeli,
-                                    Integer.parseInt(detail.getText())
-                            );
-                            break;
-
-                        case "Printer":
-                            barang = new Printer(
-                                    nama.getText(),
-                                    merek.getText(),
-                                    tahunBeli,
-                                    detail.getText()
-                            );
-                            break;
-
-                        case "Keyboard":
-                            barang = new Keyboard(
-                                    nama.getText(),
-                                    merek.getText(),
-                                    tahunBeli,
-                                    detail.getText()
-                            );
-                            break;
-
-                        default:
-                            tampilkanPesan(
-                                    "Jenis barang tidak valid!"
-                            );
-                            return;
-                    }
-
-                    sistem.tambahBarang(barang);
-                    sistem.simpanDataKeFile();
-
-                    perbaruiTabelBarang();
-                    tampilkanPesan(
-                            "Barang berhasil ditambahkan!"
-                    );
-
-                } catch (NumberFormatException ex) {
-
-                    tampilkanPesan(
-                            "Tahun dan ukuran monitor harus angka!"
-                    );
-                }
-            }
-        });
     }
 
     // ================= DATA PETUGAS =================
@@ -739,96 +630,48 @@ public class Launcher extends Application {
         }
     }
 
-    // ================= TAMBAH PETUGAS =================
+    // ================= FORM PETUGAS FXML =================
 
     private void tambahPetugas() {
 
-        Dialog<ButtonType> dialog = new Dialog<>();
+        try {
 
-        dialog.setTitle("Tambah Petugas");
-        dialog.setHeaderText("Form Data Petugas");
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/fxml/form-petugas.fxml"
+                    )
+            );
 
-        ButtonType simpan = new ButtonType(
-                "Simpan",
-                ButtonBar.ButtonData.OK_DONE
-        );
+            Parent root = loader.load();
 
-        dialog.getDialogPane().getButtonTypes().addAll(
-                simpan,
-                ButtonType.CANCEL
-        );
+            FormPetugasController controller =
+                    loader.getController();
 
-        TextField id = new TextField();
-        TextField nama = new TextField();
-        TextField jabatan = new TextField();
+            controller.setSistem(sistem);
 
-        for (TextField field : new TextField[]{
-            id, nama, jabatan
-        }) {
-            field.setStyle(inputStyle());
-            field.setPrefWidth(230);
-        }
+            Stage formStage = new Stage();
 
-        GridPane grid = new GridPane();
+            formStage.setTitle("Form Tambah Petugas");
+            formStage.initOwner(stage);
+            formStage.initModality(Modality.APPLICATION_MODAL);
 
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20));
+            formStage.setScene(new Scene(root));
+            formStage.setResizable(false);
 
-        grid.add(new Label("ID Petugas"), 0, 0);
-        grid.add(id, 1, 0);
-
-        grid.add(new Label("Nama"), 0, 1);
-        grid.add(nama, 1, 1);
-
-        grid.add(new Label("Jabatan"), 0, 2);
-        grid.add(jabatan, 1, 2);
-
-        dialog.getDialogPane().setContent(grid);
-
-        dialog.showAndWait().ifPresent(hasil -> {
-
-            if (hasil == simpan) {
-
-                String idPetugas = id.getText().trim();
-
-                if (idPetugas.isEmpty()
-                        || nama.getText().isBlank()
-                        || jabatan.getText().isBlank()) {
-
-                    tampilkanPesan(
-                            "Semua data harus diisi!"
-                    );
-                    return;
-                }
-
-                if (sistem.getDataPetugas().containsKey(idPetugas)) {
-
-                    tampilkanPesan(
-                            "ID Petugas sudah digunakan!"
-                    );
-                    return;
-                }
-
-                Petugas petugas = new Petugas(
-                        idPetugas,
-                        nama.getText(),
-                        jabatan.getText()
-                );
-
-                sistem.getDataPetugas().put(
-                        idPetugas,
-                        petugas
-                );
-
-                sistem.simpanDataKeFile();
+            formStage.setOnHidden(e -> {
                 perbaruiTabelPetugas();
+                perbaruiJumlah();
+            });
 
-                tampilkanPesan(
-                        "Petugas berhasil ditambahkan!"
-                );
-            }
-        });
+            formStage.showAndWait();
+
+        } catch (Exception e) {
+
+            tampilkanError(
+                    "Form petugas gagal dibuka",
+                    e
+            );
+        }
     }
 
     // ================= PEMINJAMAN =================
@@ -1034,6 +877,7 @@ public class Launcher extends Application {
 
         ScrollPane scroll = new ScrollPane(konten);
         scroll.setFitToWidth(true);
+
         scroll.setStyle(
                 "-fx-background: " + LIGHT + ";"
                 + "-fx-background-color: " + LIGHT + ";"
@@ -1042,7 +886,7 @@ public class Launcher extends Application {
         aturScene(new Scene(scroll, 1000, 700));
     }
 
-    // ================= RIWAYAT =================
+    // ================= RIWAYAT TRANSAKSI =================
 
     private void tampilkanRiwayat(TextArea area) {
 
@@ -1079,7 +923,7 @@ public class Launcher extends Application {
         }
     }
 
-    // ================= ALERT =================
+    // ================= PESAN =================
 
     private void tampilkanPesan(String pesan) {
 
@@ -1094,7 +938,22 @@ public class Launcher extends Application {
         alert.showAndWait();
     }
 
-    // ================= MAIN =================
+    private void tampilkanError(String judul, Exception e) {
+
+        Alert alert = new Alert(
+                Alert.AlertType.ERROR
+        );
+
+        alert.setTitle("Kesalahan");
+        alert.setHeaderText(judul);
+        alert.setContentText(
+                e.getMessage() == null
+                ? "Terjadi kesalahan saat membuka form."
+                : e.getMessage()
+        );
+
+        alert.showAndWait();
+    }
 
     public static void main(String[] args) {
         launch(args);
